@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -34,11 +34,12 @@
   <section class="globe-stage" id="routes" aria-label="Маршруты на карте мира">
     <div class="sticky">
       <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="loader" id="loader" aria-hidden="true"><span></span></div>
       <div class="labels" id="labels" aria-hidden="true"></div>
       <div class="captions">
         <div class="cap is-on" data-from="0" data-to="0.18">
           <p class="kicker">Грузоперевозки · Ош</p>
-          <h1>Груз из Оша —<br>в любую точку Евразии.</h1>
+          <h1>Груз из Оша&nbsp;—<br>в любую точку Евразии.</h1>
           <p class="lead">Свои фуры и диспетчеры, которые на связи днём и ночью.</p>
           <div class="cta"><a class="btn" href="#calc">Рассчитать цену</a><a class="btn btn-ghost" href="#order">Оставить заявку</a></div>
         </div>
@@ -51,7 +52,7 @@
           <ul class="route-list" id="routeList"></ul>
         </div>
         <div class="cap" data-from="0.86" data-to="1.01">
-          <h2>Каждая фура —<br>на связи 24/7.</h2>
+          <h2>Каждая фура&nbsp;—<br>на связи 24/7.</h2>
           <p class="lead">Видите, где ваш груз, прямо в WhatsApp.</p>
         </div>
       </div>
@@ -66,7 +67,8 @@
       <div class="scene" id="scene" aria-hidden="true"></div>
       <div class="road-copy">
         <p class="kicker">Рейс KG 07 · Ош → Алматы</p>
-        <h2 id="roadTitle">Перевал, снег, ночь —<br>вы всё знаете заранее.</h2>
+        <h2 id="roadTitle">Ночь, перевал, снег&nbsp;—<br>вы всё знаете заранее.</h2>
+        <div class="trip" aria-hidden="true"><span>Ош</span><span class="trip-line"><i id="tripDot"></i><b style="left:42%"></b><em style="left:42%">Тоо-Ашуу</em></span><span>Алматы</span></div>
       </div>
       <div class="cards">
         <article class="card" data-at="0.12">
@@ -124,10 +126,11 @@
           <span>Вес: <b id="weightOut">5</b> т</span>
           <input type="range" id="weight" min="1" max="20" step="1" value="5">
         </label>
-        <div class="result" aria-live="polite">
+        <div class="result">
           <div><span class="muted">Примерно</span><b id="price">—</b></div>
           <div><span class="muted">В пути</span><b id="days">—</b></div>
         </div>
+        <p class="sr-only" aria-live="polite" id="priceLive"></p>
         <p class="note">Цены условные: это концепт-сайт для портфолио.</p>
       </form>
     </div>
@@ -137,12 +140,12 @@
   <section class="order" id="order" aria-labelledby="orderTitle">
     <div class="wrap order-box">
       <div>
-        <h2 id="orderTitle">Оставьте заявку —<br>перезвоним за 10 минут.</h2>
+        <h2 id="orderTitle">Оставьте заявку&nbsp;—<br>перезвоним за 10 минут.</h2>
         <p class="lead">Или напишите диспетчеру, он ответит с ценой и датой.</p>
       </div>
       <form id="orderForm" class="order-form" novalidate>
-        <label>Ваше имя<input name="name" autocomplete="name" required placeholder="Например, Азамат"></label>
-        <label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+996 ___ ___ ___"></label>
+        <label>Ваше имя<input name="name" autocomplete="name" required placeholder="Например, Азамат" aria-describedby="errName"><span class="field-err" id="errName"></span></label>
+        <label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+996 ___ ___ ___" aria-describedby="errPhone"><span class="field-err" id="errPhone"></span></label>
         <label>Что и куда везём<input name="what" placeholder="5 т стройматериалов в Алматы"></label>
         <button class="btn" type="submit">Отправить заявку</button>
         <p class="form-msg" id="orderMsg" role="status"></p>
@@ -159,6 +162,6 @@
 </footer>
 
 <noscript><p class="noscript">Для 3D-глобуса и расчёта включите JavaScript.</p></noscript>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

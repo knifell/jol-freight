@@ -57,7 +57,7 @@ const TRUCK = `
   <g class="wheel" data-cx="222"><circle cx="222" cy="-14" r="15" fill="#0b0e16"/><circle cx="222" cy="-14" r="6" fill="#6c7487"/><rect x="220.5" y="-27" width="3" height="26" fill="#3a4152"/></g>
 </g>`;
 
-export function createRoad(host) {
+export function createRoad(host, { reduce = false } = {}) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
@@ -113,15 +113,21 @@ export function createRoad(host) {
   fit();
   addEventListener("resize", fit);
 
-  let last = performance.now();
+  let last = performance.now(), lastP = -1;
+  addEventListener("resize", () => (lastP = -1));
   function update(p) {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const snowAmt = reduce ? 0 : clamp(1 - Math.abs(p - 0.42) / 0.17);
+    if (snowAmt > 0) animateSnow(now, dt);
+    if (Math.abs(p - lastP) < 0.0002) return; // кадр не изменился — не перерисовываем сцену
+    lastP = p;
+    snowG.style.opacity = snowAmt.toFixed(2);
     const pal = palAt(p);
     stops.forEach((s, i) => s.setAttribute("stop-color", pal[i]));
     ridges.forEach((r, i) => r.setAttribute("fill", pal[3 + i]));
     sunCore.setAttribute("fill", pal[7]);
     const sunUp = clamp(p / 0.9);
-    sun.setAttribute("transform", `translate(${1180 - sunUp * 160} ${640 - sunUp * 470})`);
+    sun.setAttribute("transform", `translate(${1120 - sunUp * 300} ${640 - sunUp * 450})`);
     sun.style.opacity = (1 - 0.8 * Math.max(0, 1 - Math.abs(p - 0.42) / 0.16)).toFixed(2);
 
     const travel = p * (WORLD - VW);
@@ -133,10 +139,9 @@ export function createRoad(host) {
     const ang = (travel / (2 * Math.PI * 15)) * 360;
     wheels.forEach((w) => w.setAttribute("transform", `rotate(${ang.toFixed(1)} ${w.dataset.cx} -14)`));
     beam.style.opacity = clamp(1 - p / 0.3).toFixed(2);
-
-    const snowAmt = clamp(1 - Math.abs(p - 0.42) / 0.17);
-    snowG.style.opacity = snowAmt.toFixed(2);
-    if (snowAmt > 0) flakes.forEach((f) => {
+  }
+  function animateSnow(now, dt) {
+    flakes.forEach((f) => {
       f.y += f.v * dt; f.x += Math.sin(now / 900 + f.drift) * 12 * dt - 30 * dt;
       if (f.y > VH) { f.y = -6; f.x = Math.random() * VW; }
       if (f.x < 0) f.x += VW;
